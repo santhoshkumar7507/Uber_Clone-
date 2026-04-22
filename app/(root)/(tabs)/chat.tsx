@@ -1,5 +1,5 @@
 import { MessageSquare, Phone, MoreVertical, Send } from "lucide-react-native";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Chat = () => {
+  const flatListRef = useRef<FlatList>(null);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([
     {
@@ -70,9 +71,12 @@ const Chat = () => {
       </View>
 
       <FlatList
+        ref={flatListRef}
         data={messages}
         keyExtractor={(item) => item.id.toString()}
         className="flex-1 p-5"
+        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+        onLayout={() => flatListRef.current?.scrollToEnd({ animated: true })}
         renderItem={({ item }) => (
           <View
             className={`mb-5 max-w-[80%] ${
@@ -99,10 +103,7 @@ const Chat = () => {
         )}
       />
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={100}
-      >
+      {Platform.OS === "web" ? (
         <View className="p-5 flex flex-row items-center bg-black border-t border-[#121212]">
           <View className="flex-1 bg-[#121212] border border-[#222] rounded-full px-5 py-2 mr-3">
             <TextInput
@@ -111,16 +112,41 @@ const Chat = () => {
               className="text-white h-10"
               value={message}
               onChangeText={setMessage}
+              onSubmitEditing={sendMessage}
             />
           </View>
           <TouchableOpacity
             onPress={sendMessage}
-            className="w-12 h-12 bg-secondary rounded-full items-center justify-center"
+            className="w-12 h-12 bg-secondary rounded-full items-center justify-center z-10"
           >
             <Send size={20} color="white" />
           </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+      ) : (
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          keyboardVerticalOffset={100}
+        >
+          <View className="p-5 flex flex-row items-center bg-black border-t border-[#121212]">
+            <View className="flex-1 bg-[#121212] border border-[#222] rounded-full px-5 py-2 mr-3">
+              <TextInput
+                placeholder="Type a message..."
+                placeholderTextColor="#666"
+                className="text-white h-10"
+                value={message}
+                onChangeText={setMessage}
+                onSubmitEditing={sendMessage}
+              />
+            </View>
+            <TouchableOpacity
+              onPress={sendMessage}
+              className="w-12 h-12 bg-secondary rounded-full items-center justify-center"
+            >
+              <Send size={20} color="white" />
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      )}
     </SafeAreaView>
   );
 };

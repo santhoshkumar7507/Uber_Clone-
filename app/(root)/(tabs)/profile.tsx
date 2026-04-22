@@ -13,11 +13,11 @@ const Profile = () => {
   };
 
   const sections = [
-    { id: 1, title: "Personal Info", icon: User, color: "#2563eb" },
-    { id: 2, title: "Payments", icon: CreditCard, color: "#10b981" },
-    { id: 3, title: "Safety", icon: Shield, color: "#f59e0b" },
-    { id: 4, title: "Support", icon: HelpCircle, color: "#6366f1" },
-    { id: 5, title: "Settings", icon: Settings, color: "#858585" },
+    { id: 1, title: "Personal Info", icon: User, color: "#2563eb", route: "/(root)/personal-info" },
+    { id: 2, title: "Payments", icon: CreditCard, color: "#10b981", route: "/(root)/payments" },
+    { id: 3, title: "Safety", icon: Shield, color: "#f59e0b", route: "/(root)/safety" },
+    { id: 4, title: "Support", icon: HelpCircle, color: "#6366f1", route: "/(root)/support" },
+    { id: 5, title: "Settings", icon: Settings, color: "#858585", route: "/(root)/settings" },
   ];
 
   return (
@@ -39,6 +39,7 @@ const Profile = () => {
           {sections.map((section, index) => (
             <TouchableOpacity
               key={section.id}
+              onPress={() => router.push(section.route as any)}
               className={`flex flex-row items-center justify-between py-5 ${
                 index !== sections.length - 1 ? "border-b border-[#222]" : ""
               }`}

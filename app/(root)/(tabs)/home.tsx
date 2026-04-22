@@ -10,6 +10,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Location from "expo-location";
@@ -88,21 +89,46 @@ const Home = () => {
 
       <View className="flex-1 p-5 mt-5">
         <View className="flex flex-row items-center justify-between mb-5">
-          <Text className="text-white text-xl font-JakartaBold">Recent Rides</Text>
-          <TouchableOpacity>
-            <Text className="text-secondary font-JakartaBold">See All</Text>
-          </TouchableOpacity>
+          <Text className="text-white text-xl font-JakartaBold">Your Location</Text>
         </View>
 
-        <View className="flex-1 items-center justify-center">
-          <MapIcon size={64} color="#222" />
-          <Text className="text-[#858585] mt-3">No recent rides found</Text>
-          <TouchableOpacity
-             onPress={() => router.push("/(root)/find-ride")}
-             className="mt-5 bg-secondary px-6 py-3 rounded-full"
-          >
-            <Text className="text-white font-JakartaBold">Book Now</Text>
-          </TouchableOpacity>
+        <View className="flex-1 rounded-[30px] overflow-hidden border border-[#222]">
+           {Platform.OS === "web" ? (
+             <View className="flex-1 bg-[#1a1a1a] items-center justify-center relative">
+               <View className="absolute inset-0 bg-[#000000] opacity-50 z-10" />
+               <View className="z-20 items-center justify-center">
+                  <MapIcon size={48} color="#2563eb" />
+                  <Text className="text-white mt-4 font-JakartaMedium text-lg">Map View (Native Only)</Text>
+                  <Text className="text-[#858585] mt-2 text-center max-w-[250px]">
+                    Use the Expo Go app on your phone to view the interactive live map.
+                  </Text>
+               </View>
+             </View>
+           ) : (() => {
+             const MapView = require("react-native-maps").default;
+             return (
+               <MapView 
+                  style={{ flex: 1 }}
+                  initialRegion={{
+                    latitude: 37.78825,
+                    longitude: -122.4324,
+                    latitudeDelta: 0.0922,
+                    longitudeDelta: 0.0421,
+                  }}
+                  userInterfaceStyle="dark"
+                  showsUserLocation={true}
+               />
+             );
+           })()}
+           
+           <View className="absolute bottom-5 left-5 right-5 z-30">
+              <TouchableOpacity
+                 onPress={() => router.push("/(root)/find-ride")}
+                 className="bg-secondary p-5 rounded-full shadow-xl shadow-blue-500/30 flex flex-row justify-center items-center"
+              >
+                <Text className="text-white font-JakartaBold text-lg">Book a Ride Now</Text>
+              </TouchableOpacity>
+           </View>
         </View>
       </View>
     </SafeAreaView>
